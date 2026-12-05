@@ -1,14 +1,29 @@
+
 import asyncio
 import sys
+import os
+
 from cloudlink import server
 from cloudlink.server.protocols import clpv4
 
-# Correctif indispensable pour Windows + Python 3.11+
+# Correctif Windows (inutile sur Render, mais conservé pour les tests locaux)
 if sys.platform == "win32":
-    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+    asyncio.set_event_loop_policy(
+        asyncio.WindowsSelectorEventLoopPolicy()
+    )
 
+# Création du serveur
 srv = server()
 srv.logging.basicConfig(level=srv.logging.INFO)
-clpv4 = clpv4(srv)
 
-srv.run(ip="0.0.0.0", port=3000)
+# Activation du protocole CLPv4
+protocol = clpv4(srv)
+
+# Configuration Render
+HOST = "0.0.0.0"
+PORT = int(os.environ.get("PORT", 3000))
+
+# Démarrage
+print(f"CloudLink server started on {HOST}:{PORT}")
+
+srv.run(ip=HOST, port=PORT)
